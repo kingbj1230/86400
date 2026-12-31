@@ -17,6 +17,16 @@ class AssetBudgetTest {
     assertEquals(3600L,day.elapsedSeconds);assertEquals(82800L,day.remainingSeconds)
     assertEquals(86400L,day.remainingSeconds+day.elapsedSeconds)
   }
+  @Test fun koreaNewYearRollover() {
+    val instant=java.time.Instant.parse("2026-12-31T15:00:00Z").toEpochMilli()
+    val before=AssetBudget.period(instant-1000,true)
+    val after=AssetBudget.period(instant,true)
+    assertEquals(1L,before.remainingSeconds)
+    assertEquals(0L,after.elapsedSeconds)
+    assertEquals(31*86400L,after.remainingSeconds)
+    assertEquals(3_000_000L,AssetBudget.value(after.remainingSeconds,3_000_000L,after))
+    assertEquals(before.endMillis,after.startMillis)
+  }
   @Test fun offlineBoundary() {
     assertNull(AssetBudget.completedGap(1000,600999,0))
     assertEquals(600L,AssetBudget.completedGap(1000,601000,0)!!.seconds)
